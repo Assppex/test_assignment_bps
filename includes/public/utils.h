@@ -1,7 +1,6 @@
 #ifndef __UTILS__
 #define __UTILS__
 
-#include "ascii_table.h"
 
 #include <stdarg.h>
 #include <stdint.h>

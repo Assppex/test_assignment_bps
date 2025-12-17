@@ -2,23 +2,30 @@
 
 extern "C"
 {
-    #include "convert_to_bin.h"
+    #include "utils.h"
+    #include "../src/convert_to_bin.c"
 }
+
+#ifndef DEBUG
+#define DEDEBUG
+#endif
 
 TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
 {
-    #define TEST_CASES_SIZE 4
+    #define TEST_CASES_SIZE 5
     const char* test_cases[] = 
     {
         "30313220",
+        "303132200",
         "6A6AF101FF",
         "10",
         ""
     };
 
-    const uint8_t test_expectations[][5] =
+    const uint8_t test_expectations[][TEST_CASES_SIZE] =
     {
         {0x30, 0x31,0x32, 0x20},
+        {0x30, 0x31,0x32, 0x20, 0x0},
         {0x6A, 0x6A, 0xF1, 0x01, 0xFF},
         {0x10},
         {}
@@ -42,16 +49,17 @@ TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
 
         fclose(file);
 
-        uint8_t* buffer = hex_to_bin_covertion("test.hex");
+        parse_return_t ret = parse_hex("test.hex");
+        custom_printf("\n");
         
         for(int j = 0; j < strlen(test_cases[i]) / 2; j++)
         {
-            ASSERT_EQ(test_expectations[i][j], buffer[j]);
+            ASSERT_EQ(test_expectations[i][j], ret.buffer[j]);
         }
 
-        if(buffer)
+        if(ret.buffer)
         {
-            free(buffer);
+            free(ret.buffer);
         }
     }
 };
