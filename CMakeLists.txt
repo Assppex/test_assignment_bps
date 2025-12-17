@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 17)
 
 add_compile_definitions(DEBUG)
 
-set(SRC src/convert_to_bin.c)
+set(SRC src/convert_to_bin.c src/utils.c) 
 set(INC includes/public)
 
 add_executable(hexbin_conv src/hexbin_convert.c ${SRC})
