@@ -12,7 +12,7 @@ static uint8_t* parse_hex(char*);
  */
 #define HEX_SYM_IN_BYTE 2 
 
-uint8_t* hex_to_bin_covertion()
+uint8_t* hex_to_bin_covertion(const char* filename)
 {
     return parse_hex("test.hex");
 };
@@ -27,6 +27,7 @@ static uint8_t* parse_hex(char* filename)
 
     if(stat(filename, &st) != 0)
     {
+        printf("No such file: %s", filename);
         return NULL;
     }
 
@@ -61,7 +62,6 @@ static uint8_t* parse_hex(char* filename)
         );
         counter++;
     };
-
     fclose(file);
     return out_buffer;
 };
