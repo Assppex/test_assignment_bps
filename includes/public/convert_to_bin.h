@@ -3,6 +3,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-uint8_t* hex_to_bin_covertion(const char* filename);
+void hex_to_bin_convertion(const char* filename);
 
 #endif
