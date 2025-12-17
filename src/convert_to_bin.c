@@ -3,35 +3,18 @@
 #include <stdio.h>
 #include <sys/stat.h>
 #include <stdlib.h>
-#include <string.h>
+#include "utils.h"
 
 static uint8_t* parse_hex(char*);
-
-/**
- * @brief Для вывода 8 битного числа в бинарном виде (дебаг)
- * 
- * @param num 
- */
-void print_bin(uint8_t num)
-{
-    #ifdef DEBUG
-    for(int i = 8; i > 0; i--)
-    {
-        printf("%d", (num >> i) & 1);
-    }
-
-    printf("\n");
-    #endif
-}
 /**
  * @brief Один hex символ занимает 4 бита, поскольку макс значение F = 15_10 = 1111_2, 
  * один байт = 8 бит => 2 hex символа
  */
 #define HEX_SYM_IN_BYTE 2 
 
-void hex_to_bin_covertion()
+uint8_t* hex_to_bin_covertion()
 {
-    parse_hex("test.hex");
+    return parse_hex("test.hex");
 };
 
 /**
@@ -54,19 +37,31 @@ static uint8_t* parse_hex(char* filename)
         return NULL;
     }
 
-    uint8_t* out_buffer = (uint8_t*)malloc(st.st_size / 2);
+    uint8_t* out_buffer = (uint8_t*)malloc(st.st_size / 2 + 1);
 
-    uint8_t buffer[2] = {0,};
+    char buffer[2] = {0,};
     size_t read_bytes = 0;
     int counter = 0;
 
-    while((read_bytes = fread(buffer, sizeof(uint8_t), HEX_SYM_IN_BYTE, file)) > 0)
-    {
-        // memcpy(out_buffer, buffer, sizeof(buffer));
-        printf("one: %d, two: %d \n", buffer[0], buffer[1]);
-        print_bin(buffer[0]);
-        // printf("hex formation: %x \n", buffer[0] << 4 | buffer[1]);
+    /**
+     * @brief Забираем по 2 символа из файла и "склеиваем" их, тем самым получаем байт
+     * 
+     */
+    while((read_bytes = fread(buffer, sizeof(char), HEX_SYM_IN_BYTE, file)) > 0)
+    {   
+        /**
+         * @brief Максимальное значение которое можно склеить из 2 HEX - это 0XFF = 255, помещается в uint8_t
+         */
+        out_buffer[counter] = (uint8_t)strtol((char*)buffer, NULL, 16);
+        custom_printf(
+            "first_hex: %d, second_hex: %d, result_byte: 0x%x\n", 
+            buffer[0], 
+            buffer[1], 
+            out_buffer[counter]
+        );
+        counter++;
     };
 
-    return NULL;
+    fclose(file);
+    return out_buffer;
 };
