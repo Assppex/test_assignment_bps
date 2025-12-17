@@ -13,7 +13,7 @@ add_test(NAME hexbin_conv_test COMMAND test_app)
 
 
 configure_file(
-    test1.hex
-    ${CMAKE_BINARY_DIR}/tests/test1.hex
+    test.hex
+    ${CMAKE_BINARY_DIR}/tests/test.hex
     COPYONLY
 )
