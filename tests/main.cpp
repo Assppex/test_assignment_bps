@@ -12,14 +12,16 @@ extern "C"
 
 TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
 {
-    #define TEST_CASES_SIZE 5
+    #define TEST_CASES_SIZE 7
     const char* test_cases[] = 
     {
         "30313220",
         "303132200",
         "6A6AF101FF",
         "10",
-        ""
+        "",
+        "6U6D",
+        "7A7BU"
     };
 
     const uint8_t test_expectations[][TEST_CASES_SIZE] =
@@ -28,7 +30,9 @@ TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
         {0x30, 0x31,0x32, 0x20, 0x0},
         {0x6A, 0x6A, 0xF1, 0x01, 0xFF},
         {0x10},
-        {}
+        {0xFF, 0xFF}, /// < В рамках данного теста значит некорректный или пустой инпут
+        {0xFF, 0xFF},
+        {0xFF, 0xFF}
     };
 
     for(int i = 0; i < TEST_CASES_SIZE; i++)
@@ -52,9 +56,17 @@ TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
         parse_return_t ret = parse_hex("test.hex");
         custom_printf("\n");
         
-        for(int j = 0; j < strlen(test_cases[i]) / 2; j++)
+        if(ret.buffer)
         {
-            ASSERT_EQ(test_expectations[i][j], ret.buffer[j]);
+            for(int j = 0; j < strlen(test_cases[i]) / 2; j++)
+            {
+                ASSERT_EQ(test_expectations[i][j], ret.buffer[j]);
+            }
+        }
+        else
+        {
+            ASSERT_EQ(test_expectations[i][0], 0xFF);
+            ASSERT_EQ(test_expectations[i][1], 0xFF);
         }
 
         if(ret.buffer)

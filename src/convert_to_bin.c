@@ -22,7 +22,6 @@ void hex_to_bin_convertion(const char* filename)
 {
     parse_return_t ret = parse_hex(filename);
     convert_buffer_to_bin(filename, ret.buffer, ret.buffer_size);
-
 };
 
 /**
@@ -79,9 +78,10 @@ static parse_return_t parse_hex(const char* filename)
         char* endptr = NULL;
         long cast_res = strtol(buffer, &endptr, 16);
 
-        if(endptr == buffer)
+        if(endptr == buffer || *endptr)
         {
             printf("Bad input data: there is at least one non HEX symbol in provided file\n");
+            free(out_buffer);
             return RETURN_NULL_PARSE;
         }
 
