@@ -3,6 +3,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-void hex_to_bin_covertion();
+uint8_t* hex_to_bin_covertion();
 
 #endif
