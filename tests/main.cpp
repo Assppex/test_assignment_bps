@@ -12,7 +12,7 @@ extern "C"
 
 TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
 {
-    #define TEST_CASES_SIZE 7
+    #define TEST_CASES_SIZE 9
     const char* test_cases[] = 
     {
         "30313220",
@@ -21,7 +21,9 @@ TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
         "10",
         "",
         "6U6D",
-        "7A7BU"
+        "7A7BU",
+        "30 313220",
+        "3,0313220"
     };
 
     const uint8_t test_expectations[][TEST_CASES_SIZE] =
@@ -32,7 +34,9 @@ TEST(hex_to_bin_convertion, is_parsing_working_appropriatley)
         {0x10},
         {0xFF, 0xFF}, /// < В рамках данного теста значит некорректный или пустой инпут
         {0xFF, 0xFF},
-        {0xFF, 0xFF}
+        {0xFF, 0xFF},
+        {0xFF, 0xFF},
+        {0xFF, 0xFF},
     };
 
     for(int i = 0; i < TEST_CASES_SIZE; i++)
