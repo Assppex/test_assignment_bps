@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include "convert_to_bin.h"
+#include "convert_to_hex.h"
+#include "utils.h"
 #include <string.h>
 
 int main(int argc, char** argv)
@@ -11,13 +13,21 @@ int main(int argc, char** argv)
         return -1;
     }
 
-    if(strcmp(argv[1], "-a") == 0 || strcmp(argv[1], "-b") == 0)
+    if(strcmp(argv[1], "-tobin") == 0)
     {
         hex_to_bin_convertion(argv[2]);
     }
+    else if (strcmp(argv[1], "-tohex") == 0)
+    {
+        bin_to_hex_convertion(argv[2]);
+    }
+    else if (strcmp(argv[1], "-h") == 0)
+    {
+        printf(HELP_STRING);
+    }
     else
     {
-        perror("To use this utility you need to specify -a (for hex to bin convertion) or -b (for bin to hex convertion)");
+        perror("To use this utility you need to specify -tobin (for hex to bin convertion) or -tohex (for bin to hex convertion), use -h option for help");
         return -1;
     }
 
