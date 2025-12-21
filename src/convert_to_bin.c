@@ -1,22 +1,49 @@
 #include "convert_to_bin.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include "ascii_table.h"
 #include "utils.h"
 #include <string.h>
 #include <stdbool.h>
 
+static const char ASCII_PRINTABLE[] = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+
 static parse_return_t parse_hex(const char*);
-/**
- * @brief Один hex символ занимает 4 бита, поскольку макс значение F = 15_10 = 1111_2, 
- * один байт = 8 бит => 2 hex символа
- */
-#define HEX_SYM_IN_BYTE 2 
 
 void hex_to_bin_convertion(const char* filename)
 {
+    if(!check_file_ext(filename, "hex"))
+    {
+        printf("Input file has wrong extenstion (not .hex)\n");
+        return;
+    }
+    
     parse_return_t ret = parse_hex(filename);
-    write_output(filename, ".bin", ret.buffer, ret.buffer_size);
+
+    if(!ret.buffer)
+    {
+        return;
+    }
+
+    char* out_str = (char*)malloc(ret.buffer_size + 1);
+    out_str[ret.buffer_size] = '\0';
+
+    if(!out_str)
+    {
+        perror("Error allocating from heap");
+        return;
+    }
+
+    for(int i = 0; i < ret.buffer_size; i++)
+    {
+        out_str[i] = ASCII_PRINTABLE[ret.buffer[i] - 32];
+    }
+
+    free(ret.buffer);
+
+    write_output(filename, ".bin", out_str);
+
+    free(out_str);
 };
 
 /**
@@ -30,7 +57,6 @@ static parse_return_t parse_hex(const char* filename)
     FILE* file = read_input(filename, &st);
     if(!file)
     {
-        perror("Error opening input file");
         return (parse_return_t){.buffer = NULL, .buffer_size = 0};;
     }
 
@@ -47,6 +73,7 @@ static parse_return_t parse_hex(const char* filename)
     if(!out_buffer)
     {
         perror("Error allocationg from heap");
+        fclose(file);
         return RETURN_NULL_PARSE;
     }
 
@@ -78,6 +105,7 @@ static parse_return_t parse_hex(const char* filename)
         {   
             printf("Bad input data: there is at least one non HEX symbol in provided file\n");
             free(out_buffer);
+            fclose(file);
             return RETURN_NULL_PARSE;
         }
 
