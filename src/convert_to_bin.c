@@ -1,17 +1,12 @@
 #include "convert_to_bin.h"
 #include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <sys/stat.h>
 #include <stdlib.h>
+#include "ascii_table.h"
 #include "utils.h"
 #include <string.h>
 #include <stdbool.h>
 
-#define RETURN_NULL_PARSE (parse_return_t){.buffer = NULL, .buffer_size = 0}
-
 static parse_return_t parse_hex(const char*);
-static void convert_buffer_to_bin(const char*, uint8_t* , int);
 /**
  * @brief Один hex символ занимает 4 бита, поскольку макс значение F = 15_10 = 1111_2, 
  * один байт = 8 бит => 2 hex символа
@@ -21,7 +16,7 @@ static void convert_buffer_to_bin(const char*, uint8_t* , int);
 void hex_to_bin_convertion(const char* filename)
 {
     parse_return_t ret = parse_hex(filename);
-    convert_buffer_to_bin(filename, ret.buffer, ret.buffer_size);
+    write_output(filename, ".bin", ret.buffer, ret.buffer_size);
 };
 
 /**
@@ -32,27 +27,20 @@ static parse_return_t parse_hex(const char* filename)
 {
     struct stat st = {0,};
 
-    if(stat(filename, &st) != 0)
-    {
-        perror("No such file with input name");
-        return RETURN_NULL_PARSE;
-    }
-
-    FILE* file = fopen(filename, "r");
-
+    FILE* file = read_input(filename, &st);
     if(!file)
     {
         perror("Error opening input file");
         return (parse_return_t){.buffer = NULL, .buffer_size = 0};;
     }
 
+     /**
+     * @brief На случай если байт в последовательности окажется нечетное количество - дополняем
+     * @details char занимает 1 байт, в одном 16-ричный символ занимает 4 бита => посчитать количество байт
+     * в 16 ричном виде несложно при заранее определенной форме записи типа "30313220", т.е. без лишних символов
+     */
     int bytes_size = st.st_size / 2;
     int out_buffer_size = st.st_size % 2 == 0 ? bytes_size : bytes_size + 1;
-
-    /**
-     * @brief На случай если байт в последовательности окажется нечетное количество - дополняем
-     * 
-     */
 
     uint8_t* out_buffer = (uint8_t*)malloc(out_buffer_size);
 
@@ -76,10 +64,18 @@ static parse_return_t parse_hex(const char* filename)
          * @brief Максимальное значение которое можно склеить из 2 HEX - это 0XFF = 255, помещается в uint8_t
          */
         char* endptr = NULL;
+        
         long cast_res = strtol(buffer, &endptr, 16);
-
-        if(endptr == buffer || *endptr)
-        {
+        
+        /**
+         * @brief Поскольку изначально я отталкивался от входного формата по типу "30313220", 
+         * надо запретить наличие пробелов и прочих не hex символов
+         * endptr == buffer ---> ошибка преобразования
+         * *endptr ---> не hex символ в середине строки
+         * buffer[0] == ' ' ---> первый из двух символов это пробел (байты разделены пробелом: 30 313220)
+         */
+        if(endptr == buffer || *endptr || buffer[0] == ' ')
+        {   
             printf("Bad input data: there is at least one non HEX symbol in provided file\n");
             free(out_buffer);
             return RETURN_NULL_PARSE;
@@ -93,63 +89,10 @@ static parse_return_t parse_hex(const char* filename)
             out_buffer[counter]
         );
 
-        buffer[1] = 0; ///<в случае если количество нечетное дополняем нулем
+        buffer[1] = 0; ///<В случае если количество нечетное дополняем нулем
 
         counter++;
     };
     fclose(file);
     return (parse_return_t){.buffer = out_buffer, .buffer_size = out_buffer_size};
 };
-
-static void convert_buffer_to_bin(const char* filename, uint8_t* buffer, int buffer_size)
-{
-    if(!buffer)
-    {
-        return;
-    }
-
-    char* new_filename = (char*)malloc(strlen(filename) + 3);
-
-    if(!new_filename)
-    {
-        perror("Error allocating from heap");
-        return;
-    }
-
-    sprintf(new_filename, "%s.bin", filename);
-
-    FILE* file = fopen(new_filename, "wb");
-    
-    if(!file)
-    {
-        perror("Can not create output file");
-        return;
-    }
-
-    free(new_filename);
-
-    char* out_str = (char*)malloc(buffer_size + 1);
-    out_str[buffer_size] = '\0';
-
-    if(!out_str)
-    {
-        perror("Error allocating from heap");
-        fclose(file);
-        return;
-    }
-
-    for(int i = 0; i < buffer_size; i++)
-    {
-        out_str[i] = ASCII_PRINTABLE[buffer[i] - 32];
-    }
-
-    fwrite(out_str, sizeof(char), strlen(out_str), file);
-
-    free(out_str);
-    fclose(file);
-
-    if(buffer)
-    {
-        free(buffer);
-    }
-}
