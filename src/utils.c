@@ -12,9 +12,9 @@ void custom_printf(const char* fmt, ...)
     #endif
 }
 
-void write_output(const char* filename, const char* new_file_ext, uint8_t* buffer, int buffer_size)
+void write_output(const char* filename, const char* new_file_ext, char* out_str)
 {
-    if(!buffer)
+    if(!out_str)
     {
         return;
     }
@@ -39,41 +39,31 @@ void write_output(const char* filename, const char* new_file_ext, uint8_t* buffe
 
     free(new_filename);
 
-    char* out_str = (char*)malloc(buffer_size + 1);
-    out_str[buffer_size] = '\0';
-
-    if(!out_str)
-    {
-        perror("Error allocating from heap");
-        fclose(file);
-        return;
-    }
-
-    for(int i = 0; i < buffer_size; i++)
-    {
-        out_str[i] = ascii_table_printable[buffer[i] - 32].symbol;
-    }
-
     fwrite(out_str, sizeof(char), strlen(out_str), file);
 
-    free(out_str);
     fclose(file);
-
-    if(buffer)
-    {
-        free(buffer);
-    }
 }
 
 FILE* read_input(const char* filename, struct stat* st)
 {
     if(stat(filename, st) != 0)
     {
-        perror("No such file with input name");
+        printf("No file with input name\n");
         return NULL;
     }
 
     return(fopen(filename, "r"));
+}
 
-  
+
+static const char* get_file_ext(const char* filename)
+{
+    const char* dot = strrchr(filename, '.');
+    if(!dot || dot == filename) return "";
+    return dot + 1;
+}
+
+bool check_file_ext(const char* filename, const char* desired_ext)
+{
+    return strcmp(get_file_ext(filename), desired_ext) == 0;
 }
